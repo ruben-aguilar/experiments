@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run build && node tools/scale.mjs && node tools/views.mjs",
+    "test": "npm run build && node tools/scale.mjs && node tools/views.mjs && node tools/ink/check.mjs",
+    "bake": "npm run build && node tools/ink/bake.mjs && npm run build",
+    "film:ink": "npm run build && node tools/ink/film.mjs",
     "film": "npm run build && node tools/film.mjs"
   },
   "dependencies": {

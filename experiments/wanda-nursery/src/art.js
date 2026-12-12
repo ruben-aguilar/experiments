@@ -6,6 +6,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 export const PI = Math.PI,
   TAU = 2 * PI;
+// Match periodic movement at the seam when rendering a finite animation loop.
+export const phase = (t, speed, period) =>
+  period ? Math.round((speed * period) / TAU) * TAU * (t / period) : t * speed;
 export const clamp = (x) => Math.min(1, Math.max(0, x));
 export const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
 export const mix = (a, b, t) => a + (b - a) * t;

@@ -3,7 +3,7 @@ import { garmentLimb, sweater, slippers } from './sewing.js';
 import { hand } from './hands.js';
 import { loft } from './sculpt.js';
 import * as T from 'three';
-import { V, group, egg, curve, box, oval, batch, shadow, ease } from './art.js';
+import { V, group, egg, curve, box, oval, batch, shadow, ease, phase as cycle } from './art.js';
 
 function parentModel(parent, dad) {
   const skin = dad ? '#e1a071' : '#fdbc90',
@@ -137,9 +137,9 @@ export function feeding(chair, rig) {
     dad.visible = grips[1].visible = isDad;
     const { head, arms, pose, torso } = isDad ? father : mother;
     const dir = bottle || state.side ? 1 : -1;
-    const nod = Math.sin(t * 1.65),
-      breathe = Math.sin(t * 2.7);
-    const phase = (t + (isDad ? 0.8 : 1.94)) % 6.8;
+    const nod = Math.sin(cycle(t, 1.65, state.loop)),
+      breathe = Math.sin(cycle(t, 2.7, state.loop));
+    const phase = ((state.loop ? (t / state.loop) * 6.8 : t) + (isDad ? 0.8 : 1.94)) % 6.8;
     // Hold a quiet smile as the chair rocks. The eyes settle before the head dips.
     const rest = ease((phase - 2.45) / 0.53) - ease((phase - 5.94) / 0.64);
     const smile = ease((phase - 1.65) / 1.05) - ease((phase - 4.12) / 1.55);
@@ -152,7 +152,7 @@ export function feeding(chair, rig) {
     head.position.y = 2.025 + 0.007 * breathe - 0.019 * rest;
     head.position.z = 0.006 + 0.027 * rest + 0.008 * nod;
     head.rotation.set(
-      0.255 + 0.027 * nod + 0.081 * rest - 0.036 * glance,
+      (state.headTilt ?? 0.255) + 0.027 * nod + 0.081 * rest - 0.036 * glance,
       dir * (0.242 - 0.087 * glance) + 0.024 * breathe,
       -dir * (0.082 + 0.042 * smile),
       'YXZ',
@@ -167,7 +167,7 @@ export function feeding(chair, rig) {
       bottle ? 1.205 : 1.203,
       (bottle ? 0.535 : 0.493) + 0.011 * nod,
     );
-    rig.animate(t, bottle ? 'bottle' : 'feed');
+    rig.animate(t, bottle ? 'bottle' : 'feed', state.loop);
     const mouth = family.worldToLocal(rig.mouth.getWorldPosition(V()));
     milk.visible = bottle;
     milk.position.copy(mouth);
@@ -187,7 +187,7 @@ export function feeding(chair, rig) {
         hold ? 0.374 : 0.348,
       );
       // Let the free hand settle against the moving chest.
-      const stroke = smile * (0.5 + 0.5 * Math.cos(t * 4.18));
+      const stroke = smile * (0.5 + 0.5 * Math.cos(cycle(t, 4.18, state.loop)));
       const palm = hold
         ? V(s * 0.211, 1.213 + 0.011 * breathe + 0.014 * smile, 0.663)
         : bottle

@@ -68,7 +68,7 @@ function plush(parent, bunny, x, y, z, size, angle) {
   return toy;
 }
 
-function fern(parent, x, y, z, scale) {
+export function fern(parent, x, y, z, scale) {
   const pot = group(parent, x, y, z);
   pot.scale.setScalar(scale);
   cyl(pot, '#c36e45', 0, 0.28, 0, 0.338, 0.52, 0.245);
@@ -114,7 +114,7 @@ function fern(parent, x, y, z, scale) {
   }
   return pot;
 }
-function basket(parent) {
+export function basket(parent) {
   const p = group(parent, -1.855, 0, 0.792);
   p.rotation.y = 0.72;
   shadow(p, 0, 0.009, 0, 1.52, 1.43, 0.57);
@@ -166,7 +166,7 @@ function basket(parent) {
     );
 }
 
-function bookcase(root) {
+export function bookcase(root) {
   const p = group(root, 1.701, 1.825, -2.698);
   box(p, oak, 0, 0, 0, 2.073, 0.132, 0.52, 0.028);
   box(p, '#e8a65d', 0, 0.052, 0.025, 2.106, 0.054, 0.559, 0.017);
@@ -224,7 +224,7 @@ function bookcase(root) {
     }
   }
 }
-function wallDecor(parent) {
+export function wallDecor(parent, showName = true) {
   const lettering = paint(1100, 260, (ctx) => {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -249,7 +249,8 @@ function wallDecor(parent) {
       ctx.fillText('LUNA'[i], x - 9, 127);
     }
   });
-  plane(parent, mat('#fff', lettering), -0.605, 2.974, -2.959, 2.34, 0.578).layers.set(1);
+  if (showName)
+    plane(parent, mat('#fff', lettering), -0.605, 2.974, -2.959, 2.34, 0.578).layers.set(1);
   const clock = group(parent, 1.068, 3.01, -2.916);
   cyl(clock, spruce, 0, 0, 0, 0.291, 0.119, 0.306, 48).rotation.x = PI / 2;
   cyl(clock, ivoryColor, 0, 0, 0.066, 0.251, 0.022, 0.251, 48).rotation.x = PI / 2;
@@ -281,8 +282,8 @@ function wallDecor(parent) {
   };
 }
 const ivoryColor = '#fff9df';
-function stacker() {
-  const stand = group(stage, -0.155, 0.065, 1.669);
+export function stacker(parent = stage) {
+  const stand = group(parent, -0.155, 0.065, 1.669);
   shadow(stand, 0, 0.004, 0, 0.853, 0.693, 0.64);
   cyl(stand, oak, 0, 0.065, 0, 0.259, 0.115, 0.267, 36);
   cyl(stand, '#d49151', 0, 0.324, 0, 0.041, 0.478);
@@ -310,9 +311,9 @@ function stacker() {
     }
   };
 }
-function trainScene() {
-  const train = group(stage, 1.969, 0.063, 1.68);
-  train.rotation.y = 1.054;
+export function trainScene(parent = stage, heading = 1.054) {
+  const train = group(parent, 1.969, 0.063, 1.68);
+  train.rotation.y = heading;
   shadow(train, 0, 0.005, 0, 1.42, 0.695, 0.57);
   const frame = group(train);
   box(frame, oak, 0, 0.157, 0, 0.965, 0.104, 0.345, 0.034);
@@ -351,10 +352,16 @@ function trainScene() {
   return (t, state) => {
     const u = t - state.train;
     const push = ease(u / 1.16) - ease((u - 1.42) / 1.823);
-    const travel =
-      -0.59 * push + 0.11 * Math.sin(t * 0.92) * Math.pow(0.5 + 0.5 * Math.cos(t * 0.51), 2);
+    const drift = state.loop
+      ? 0
+      : 0.11 * Math.sin(t * 0.92) * Math.pow(0.5 + 0.5 * Math.cos(t * 0.51), 2);
+    const travel = -0.59 * push + drift;
 
-    train.position.set(1.872 + travel * 0.495, 0.063, 1.568 - travel * 0.869);
+    train.position.set(
+      1.872 + travel * Math.cos(heading),
+      0.063,
+      1.568 - travel * Math.sin(heading),
+    );
     wheels.forEach((w) => (w.rotation.z = -travel / 0.116));
   };
 }

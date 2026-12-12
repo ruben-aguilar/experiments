@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f5ef" />
+    <meta
+      name="description"
+      content="Explore Luna’s nursery as an animated illustration. Each frame was drawn from a 3D model."
+    />
+    <title>Wanda’s Nursery · 3D to 2D</title>
+    <link rel="icon" href="../icon.png" />
+    <link rel="license" href="../notices.txt" />
+    <link rel="license" href="../3d/three-license.txt" />
+    <link rel="stylesheet" href="../views.css" />
+    <link rel="stylesheet" href="../3d/style.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="preload" as="image" href="./frames/mobile.webp" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Wanda</h1>
+        <div role="group" aria-label="Nursery view" class="views">
+          <a href="../" id="original">2D</a>
+          <a href="../3d/" id="model">3D</a>
+          <span aria-current="page">3D → 2D</span>
+        </div>
+        <div class="tools">
+          <button id="focus" aria-label="Close-up" aria-pressed="false" title="Close-up">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="7.5" />
+              <path d="M16 16l5 5M7 10.5h7" />
+              <path class="plus" d="M10.5 7v7" />
+            </svg>
+          </button>
+          <button id="pause" aria-label="Pause" aria-pressed="false" title="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="pause" d="M8 5v14M16 5v14" />
+              <path class="resume" d="M6 4v16l13-8z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <section class="stage">
+        <canvas
+          id="room"
+          tabindex="0"
+          aria-label="Luna’s nursery. Tap the toys or the moon mobile. Press Enter for a close-up."
+        ></canvas>
+        <canvas id="transition" aria-hidden="true"></canvas>
+        <p role="status" id="status">Opening the nursery…</p>
+      </section>
+      <nav aria-label="Activity">
+        <button data-mode="play" aria-pressed="true">Play</button>
+        <button data-mode="sleep" aria-pressed="false">Sleep</button>
+        <button data-mode="bottle" aria-pressed="false">Bottle</button>
+        <button data-mode="left" aria-pressed="false">Nursing</button>
+      </nav>
+      <div class="settings">
+        <select aria-label="Caregiver" id="parent" hidden>
+          <option value="bottle">Mom</option>
+          <option value="dad">Dad</option>
+        </select>
+        <select aria-label="Side" id="side" hidden>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+        </select>
+        <select aria-label="Time of day" id="time">
+          <option value="morning">Morning</option>
+          <option value="day" selected>Day</option>
+          <option value="sunset">Sunset</option>
+          <option value="night">Night</option>
+        </select>
+        <select aria-label="Weather" id="weather">
+          <option value="clear">Clear</option>
+          <option value="cloudy">Cloudy</option>
+          <option value="rain">Rain</option>
+          <option value="storm">Storm</option>
+          <option value="snow">Snow</option>
+          <option value="fog">Fog</option>
+        </select>
+      </div>
+      <div class="hint">
+        <a href="../../">← Experiments</a>
+        <a id="film" href="./wanda-ink.mp4"
+          ><svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 2Q3 0 5 1L14 7Q15 8 14 9L5 15Q3 16 3 14Z" /></svg
+          >Watch the video</a
+        >
+      </div>
+    </main>
+  </body>
+</html>

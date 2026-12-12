@@ -2,12 +2,12 @@ import { portrait } from './portrait.js';
 import { mattressTop } from './room.js';
 import { pajamas, boot, garmentLimb } from './sewing.js';
 import { hand } from './hands.js';
-import { V, PI, group, stage, batch, shadow, ease, mix } from './art.js';
+import { V, PI, group, stage, batch, shadow, ease, mix, phase } from './art.js';
 const skin = '#ffbf94';
 const sides = [-1, 1];
 const range = (t, start, end) => ease((t - start) / (end - start));
 const arc = (t, a, b, c, d) => range(t, a, b) - range(t, c, d);
-function babyRig(parent) {
+export function babyRig(parent) {
   const root = group(parent);
   // Keep one physical size. Only the pose and its supporting object change.
   root.scale.setScalar(0.8);
@@ -25,7 +25,8 @@ function babyRig(parent) {
     palm.h.scale.x *= s;
     return { s, leg, foot: batch(foot), arm, palm };
   });
-  function animate(t, type = 'play') {
+  function animate(t, type = 'play', loop) {
+    const waveAt = (speed, offset = 0) => Math.sin(phase(t, speed, loop) + offset);
     const sleep = type === 'sleep',
       feed = type === 'feed' || type === 'bottle',
       play = type === 'play';
@@ -36,7 +37,7 @@ function babyRig(parent) {
     const happy = giggle * (0.86 + 0.14 * Math.sin(t * 16));
     const wave = play ? arc(cycle, 6.32, 6.85, 7.77, 8.26) : 0;
     const wavePhase = Math.sin((cycle - 6.82) * 11);
-    const breath = Math.sin((sleep ? 2.36 : 3.26) * t);
+    const breath = waveAt(sleep ? 2.36 : 3.26);
     const bounce = 0.025 * happy * Math.sin(t * 17) + 0.031 * cheer;
     const peek = play ? arc(cycle, 2.42, 2.72, 2.98, 3.24) : 0;
     const glance = play
@@ -52,40 +53,40 @@ function babyRig(parent) {
       : 1;
     body.position.y = bounce;
     body.rotation.x = play
-      ? 0.025 * Math.sin(t * 1.96) + 0.08 * lift - 0.063 * happy
+      ? 0.025 * waveAt(1.96) + 0.08 * lift - 0.063 * happy
       : sleep
         ? 0.183
         : 0;
-    body.rotation.z = play ? 0.027 * Math.sin(t * 2.7) + peek * 0.062 - wave * 0.056 : 0;
+    body.rotation.z = play ? 0.027 * waveAt(2.7) + peek * 0.062 - wave * 0.056 : 0;
     chest.scale.z = 1 + 0.033 * breath;
     chest.position.z = play ? 0 : 0.008 * breath;
     head.position.set(
       0,
-      0.794 + (play ? 0.008 * Math.sin(3 * t) + bounce * 0.24 : 0.002 * breath),
+      0.794 + (play ? 0.008 * waveAt(3) + bounce * 0.24 : 0.002 * breath),
       0,
     );
     head.rotation.order = 'YXZ';
     head.rotation.x = play
-      ? -0.328 + 0.067 * lift + 0.077 * Math.abs(glance) - 0.09 * happy + 0.061 * Math.sin(2.42 * t)
+      ? -0.328 + 0.067 * lift + 0.077 * Math.abs(glance) - 0.09 * happy + 0.061 * waveAt(2.42)
       : sleep
         ? 0.18 + 0.014 * breath
         : 0.16;
-    head.rotation.z = play ? 0.077 * Math.sin(t * 1.85) + peek * 0.09 - 0.1 * wave : 0.03;
+    head.rotation.z = play ? 0.077 * waveAt(1.85) + peek * 0.09 - 0.1 * wave : 0.03;
     head.rotation.y = play
-      ? 0.068 * Math.sin(t * 1.1) - 0.11 * peek + 0.184 * glance
+      ? 0.068 * waveAt(1.1) - 0.11 * peek + 0.184 * glance
       : sleep
-        ? -0.47 + 0.052 * Math.sin(t * 0.61)
+        ? -0.47 + 0.052 * waveAt(0.61)
         : 0.28;
     fringe.rotation.x =
       0.021 * happy * Math.sin(t * 17 - 0.86) + 0.011 * wave * Math.sin(t * 7) + 0.008 * breath;
-    fringe.rotation.z = play ? -0.029 * Math.sin(1.85 * t - 0.6) - 0.045 * cheer : 0;
+    fringe.rotation.z = play ? -0.029 * waveAt(1.85, -0.6) - 0.045 * cheer : 0;
     head.updateMatrix();
     pose(blink, happy + 0.22 * wave, sleep || feed, glance + peek * 0.75, peek);
     for (const { s, leg, foot, arm, palm } of limbs) {
       const kick = play
-        ? (0.5 + 0.5 * Math.sin(t * 8 + s * 1.8)) * (0.056 * happy + 0.033 * (1 - lift))
+        ? (0.5 + 0.5 * waveAt(8, s * 1.8)) * (0.056 * happy + 0.033 * (1 - lift))
         : 0;
-      const wriggle = feed ? Math.sin(4.3 * t + s * 1.42) * (0.5 + 0.5 * Math.sin(1.75 * t)) : 0;
+      const wriggle = feed ? waveAt(4.3, s * 1.42) * (0.5 + 0.5 * waveAt(1.75)) : 0;
       const hip = V(s * 0.106, 0.165, 0);
       const knee = play
         ? V(s * 0.224, 0.153 + kick, 0.177)
@@ -114,7 +115,7 @@ function babyRig(parent) {
       const hello = s > 0 ? wave : 0;
       wrist.lerp(V(0.451 + 0.04 * wavePhase, 0.578 + 0.026 * Math.cos(t * 11), 0.205), hello);
       wrist.z += 0.118 * (4 * lift * (1 - lift)) * (1 - cheer);
-      if (play) wrist.z += 0.009 * Math.sin(t * 3 + s);
+      if (play) wrist.z += 0.009 * waveAt(3, s);
       const elbow = shoulder.clone().lerp(wrist, 0.49);
       elbow.x += s * (0.138 - 0.119 * cheer - 0.071 * hello);
       elbow.y -= 0.107 + 0.012 * lift;

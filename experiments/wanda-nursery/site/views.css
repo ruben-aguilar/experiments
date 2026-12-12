@@ -5,7 +5,9 @@
   padding: 3px;
   background: #e6ebe3;
   color: #295e52;
-  font: 600 14px Inter, system-ui;
+  font:
+    600 14px Inter,
+    system-ui;
 }
 .dark .views {
   background: #283c37;
@@ -39,8 +41,35 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+.views > :last-child {
+  width: 78px;
+}
+@media (max-width: 425px), (max-height: 650px) and (orientation: landscape) {
+  .views {
+    font-size: 13px;
+  }
+  .views > * {
+    width: 38px;
+    font-size: inherit;
+  }
+  .views > :last-child {
+    width: 69px;
+  }
+}
 @media (max-width: 350px) {
   .views > * {
-    width: 39px;
+    width: 34px;
+  }
+  .views > :last-child {
+    width: 64px;
+  }
+  #root h1 {
+    font-size: 22px;
+  }
+  #root header {
+    margin-inline: 6px;
+  }
+  #root header button {
+    font-size: 13px;
   }
 }

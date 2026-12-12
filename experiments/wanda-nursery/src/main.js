@@ -102,7 +102,9 @@ function activity(mode, side = false, initial = false) {
 }
 function updateHint() {
   const scene = scenes[state.mode][Number(state.side)];
-  $('#original').href = scene === 'play' ? '../' : '../?scene=' + scene;
+  const query = scene === 'play' ? '' : '?scene=' + scene;
+  $('#original').href = '../' + query;
+  $('#ink').href = '../ink/' + query;
   const side = $('#switch');
   side.hidden = !feedingNow();
   $('#guide').hidden = feedingNow();

@@ -1,6 +1,7 @@
 import { carvedCrib, upholstery, cushion, readingTable } from './craft.js';
 import * as T from 'three';
 import {
+  phase,
   PI,
   TAU,
   group,
@@ -75,8 +76,8 @@ export function room() {
 }
 
 export const mattressTop = 0.789;
-export function crib() {
-  const p = group(stage, -1.27, 0, -1.65);
+export function crib(parent = stage, { carved = true, hanging = false } = {}) {
+  const p = group(parent, -1.27, 0, -1.65);
   const shell = group(p);
   const wood = '#d49151',
     face = '#e7a762',
@@ -118,24 +119,26 @@ export function crib() {
   box(shell, ivory, 0, mattressTop - 0.173, 0, 2.28, 0.311, 1.18, 0.104);
   box(shell, quilt, 0, mattressTop - 0.02, 0, 2.25, 0.04, 1.16, 0.019);
   shadow(p, 0, 0.009, 0, 3.5, 2.15, 0.59);
-  carvedCrib(shell);
+  if (carved) carvedCrib(shell);
   batch(shell);
-  const hanger = group(p);
-  curve(
-    hanger,
-    oak,
-    [
-      [-0.62, 0.65, -0.7],
-      [-0.62, 2.86, -0.7],
-      [-0.62, 3.28, -0.52],
-      [-0.62, 3.38, 0.02],
-      [-0.62, 3.33, 0.11],
-    ],
-    0.03,
-    26,
-  );
-  egg(hanger, honey, -0.62, 3.33, 0.11, 0.056);
-  const top = group(hanger, -0.62, 3.335, 0.11);
+  const hanger = group(hanging || p);
+  if (!hanging) {
+    curve(
+      hanger,
+      oak,
+      [
+        [-0.62, 0.65, -0.7],
+        [-0.62, 2.86, -0.7],
+        [-0.62, 3.28, -0.52],
+        [-0.62, 3.38, 0.02],
+        [-0.62, 3.33, 0.11],
+      ],
+      0.03,
+      26,
+    );
+    egg(hanger, honey, -0.62, 3.33, 0.11, 0.056);
+  }
+  const top = hanging ? hanger : group(hanger, -0.62, 3.335, 0.11);
   const pendants = [];
   const hoops = group(top);
   stick(hoops, trim, [0, 0, 0], [0, -0.19, 0], 0.014);
@@ -147,7 +150,7 @@ export function crib() {
       z = Math.cos(t) * 0.381;
     stick(hoops, trim, [0, -0.18, 0], [x, -0.441, z], 0.009);
     const a = group(top, x, -0.44, z),
-      len = i % 2 ? 0.34 : 0.24;
+      len = (i % 2 ? 0.34 : 0.24) + (hanging ? 0.11 : 0);
     stick(a, '#a27548', [0, 0, 0], [0, -len, 0], 0.009);
     egg(a, '#ffd56e', 0, -0.071, 0, 0.026);
     egg(a, '#fbedd0', 0, -0.113, 0, 0.017);
@@ -159,7 +162,8 @@ export function crib() {
     batch(a);
     pendants.push(a);
   }
-  stick(hoops, trim, [0, -0.175, 0], [0, -0.9, 0], 0.009);
+  const drop = hanging ? 1.286 : 1.02;
+  stick(hoops, trim, [0, -0.175, 0], [0, 0.12 - drop, 0], 0.009);
   const crescent = new T.Shape();
   crescent.absarc(0, 0, 0.164, 1.42, 5.48, false);
   crescent.bezierCurveTo(-0.052, -0.118, -0.09, 0.057, 0.025, 0.162);
@@ -173,26 +177,27 @@ export function crib() {
     }),
     '#ffce57',
     0,
-    -1.02,
+    -drop,
     0,
   );
   moon.rotation.y = 0.84;
   batch(hoops);
   return (t, state) => {
+    const angle = (speed) => phase(t, speed, state.loop);
     const spin = Math.max(0, t - state.spin);
     const kick = spin < 4.8 ? TAU * (1 - (1 + 2 * spin) * Math.exp(-2 * spin)) : 0;
-    top.rotation.y = 0.57 * Math.sin(t * 0.59) + 0.09 + kick;
-    top.rotation.z = 0.047 * Math.sin(t * 1.21) + 0.207 * Math.exp(-spin) * Math.sin(4 * spin);
+    top.rotation.y = 0.57 * Math.sin(angle(0.59)) + 0.09 + kick;
+    top.rotation.z = 0.047 * Math.sin(angle(1.21)) + 0.207 * Math.exp(-spin) * Math.sin(4 * spin);
     pendants.forEach((s, i) => {
-      s.rotation.y = 0.7 + 0.38 * Math.cos(t * 1.33 + i * 1.4) - (top.rotation.y - kick) * 0.66;
-      s.rotation.z = 0.155 * Math.sin(t * 2.7 - i * 0.78) + 0.054 * Math.sin(t * 1.34 + 0.5);
-      s.rotation.x = 0.107 * Math.sin(t * 2.08 + i * 2.3);
+      s.rotation.y = 0.7 + 0.38 * Math.cos(angle(1.33) + i * 1.4) - (top.rotation.y - kick) * 0.66;
+      s.rotation.z = 0.155 * Math.sin(angle(2.7) - i * 0.78) + 0.054 * Math.sin(angle(1.34) + 0.5);
+      s.rotation.x = 0.107 * Math.sin(angle(2.08) + i * 2.3);
     });
   };
 }
 
-export function chair() {
-  const base = group(stage, 2.205, 0, -0.887);
+export function chair(parent = stage) {
+  const base = group(parent, 2.205, 0, -0.887);
   base.rotation.y = -0.13;
   shadow(base, 0, 0.008, 0, 2.33, 2.3, 0.52);
   const pivot = group(base, 0, 0.064, 0);
@@ -262,9 +267,10 @@ export function chair() {
   const pillow = cushion(pivot);
   return {
     pivot,
-    move(t, power, occupied) {
+    move(t, power, occupied, loop) {
       pillow.visible = !occupied;
-      const angle = 0.066 * power * Math.sin(t * 2.02 - 0.11) * (0.93 + 0.07 * Math.sin(t * 0.85));
+      const strength = loop ? 1 : 0.93 + 0.07 * Math.sin(t * 0.85);
+      const angle = 0.066 * power * Math.sin(phase(t, 2.02, loop) - 0.11) * strength;
       pivot.rotation.x = angle;
       pivot.position.z = 0.006 * angle;
       pivot.position.y = 0.064 + angle * angle * 1.55;
@@ -272,8 +278,8 @@ export function chair() {
   };
 }
 
-export function lamp() {
-  const p = group(stage, 0.453, 0, -1.986);
+export function lamp(parent = stage) {
+  const p = group(parent, 0.453, 0, -1.986);
   const body = group(p);
   shadow(p, 0, 0.009, 0, 1.25, 1.12, 0.52);
   for (let i of [-1, 1])
