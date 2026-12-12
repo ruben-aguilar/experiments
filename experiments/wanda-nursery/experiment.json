@@ -1,7 +1,7 @@
 {
   "title": "Wanda’s Nursery",
-  "description": "Play peekaboo with Luna, change the weather, and watch the nursery light up at dusk.",
+  "description": "Play peekaboo with Luna in 2D or 3D. Turn the 3D room and watch the light change at dusk.",
   "date": "2026-12-12",
-  "technology": "React Native Skia",
+  "technology": "React Native Skia · Three.js",
   "screenshot": "nursery.webp"
 }

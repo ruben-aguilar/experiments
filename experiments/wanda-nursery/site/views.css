@@ -1,0 +1,46 @@
+.views {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 14px;
+  padding: 3px;
+  background: #e6ebe3;
+  color: #295e52;
+  font: 600 14px Inter, system-ui;
+}
+.dark .views {
+  background: #283c37;
+  color: #c1e6d3;
+}
+.views > * {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  border-radius: 11px;
+  color: inherit;
+  text-decoration: none;
+}
+.views [aria-current] {
+  background: #fffdfa;
+  color: #23594d;
+  box-shadow: 0 1px 3px #1c3e3524;
+}
+.dark .views [aria-current] {
+  background: #a4d5bb;
+  color: #162e24;
+}
+.views a:hover {
+  background: #77aa9329;
+  text-decoration: none;
+}
+.views a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 350px) {
+  .views > * {
+    width: 39px;
+  }
+}

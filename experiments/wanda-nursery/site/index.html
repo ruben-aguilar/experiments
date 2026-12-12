@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f8f5ef">
   <meta name="description" content="Play peekaboo with Luna in an animated nursery. Choose the weather, time of day, and activity.">
   <title>Wanda’s Nursery · Experiments</title>
+  <link rel="stylesheet" href="./views.css">
   <link rel="icon" href="./icon.png">
   <link rel="preload" href="./canvaskit.wasm" as="fetch" crossorigin>
   <link rel="license" href="./notices.txt">
@@ -13,12 +14,14 @@
     html, body, #root { height: 100%; margin: 0; }
     body { background: #f8f5ef; color: #233d38; }
     #root { display: flex; flex-direction: column; }
+    #root section { min-width: min(320px, 100%); }
   </style>
   <script defer src="./wanda.js"></script>
 </head>
 <body>
   <noscript>
     <a href="../">Experiments</a>
+    <p><a href="./3d/">Open the 3D version</a></p>
     <p>Enable JavaScript to explore Wanda’s nursery or <a href="./wanda.mp4">watch the video</a>.</p>
   </noscript>
   <div id="root"></div>

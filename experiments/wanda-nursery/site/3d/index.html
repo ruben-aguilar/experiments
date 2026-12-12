@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Wanda’s Nursery in 3D · Experiments</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f5ef" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M40 3Q16 40 61 43A31 31 0 1 1 40 3' fill='%23f2b352'/%3E%3C/svg%3E"
+    />
+    <link rel="license" href="../notices.txt" />
+    <link rel="license" href="./three-license.txt" />
+    <link rel="stylesheet" href="../views.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Wanda</h1>
+        <div role="group" aria-label="Nursery view" class="views">
+          <a id="original" href="../">2D</a>
+          <span aria-current="page">3D</span>
+        </div>
+        <div class="tools">
+          <button id="reset" title="Reset view" aria-label="Reset view">
+            <svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" /></svg>
+          </button>
+          <button id="focus" title="Close-up" aria-pressed="false" aria-label="Close-up">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10.5" cy="10.5" r="7.5" />
+              <path d="m16 16 5 5M7 10.5h7M10.5 7v7" />
+            </svg>
+          </button>
+          <button id="pause" title="Pause" aria-label="Pause" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3" /></svg>
+          </button>
+        </div>
+      </header>
+      <section class="stage">
+        <canvas
+          id="room"
+          tabindex="0"
+          aria-label="Luna's nursery. Drag or use arrow keys to turn the room. Double tap to zoom."
+        ></canvas>
+        <canvas id="transition" aria-hidden="true"></canvas>
+        <p id="status" role="status">Opening the nursery…</p>
+      </section>
+      <nav aria-label="Activity">
+        <button data-mode="play" aria-pressed="true">Play</button>
+        <button data-mode="sleep">Sleep</button>
+        <button data-mode="bottle">Bottle</button>
+        <button data-mode="nursing">Nursing</button>
+      </nav>
+      <div class="settings">
+        <label class="sun"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.3" />
+            <path
+              d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.5 1.5m11.14 11.14 1.5 1.5m0-14.14-1.5 1.5M6.43 17.57l-1.5 1.5"
+            />
+          </svg>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="27"
+            aria-label="Time of day"
+            id="time" />
+          <svg viewBox="0 0 24 24"><path d="M19.7 16A9 9 0 0 1 9 4a8.6 8.6 0 1 0 10.7 12z" /></svg
+        ></label>
+        <select id="weather" aria-label="Weather">
+          <option value="clear">Clear</option>
+          <option value="cloudy">Cloudy</option>
+          <option value="rain">Rain</option>
+          <option value="snow">Snow</option>
+        </select>
+      </div>
+      <div class="hint">
+        <span id="guide">Drag to turn the room</span><button hidden id="switch">Switch</button
+        ><a id="film" href="./wanda-3d.mp4"
+          ><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8z" /></svg>Video</a
+        >
+      </div>
+    </main>
+    <script type="module">
+      import('./nursery.js').catch((error) => {
+        console.error(error);
+        document.querySelector('main').classList.add('still');
+        const status = document.querySelector('#status');
+        status.hidden = false;
+        status.textContent = 'This view needs WebGL 2. You can watch the video below.';
+      });
+    </script>
+  </body>
+</html>
