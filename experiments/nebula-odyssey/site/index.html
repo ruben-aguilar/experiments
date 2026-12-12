@@ -111,7 +111,8 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  .game-root.portrait .touch-pad {
+  .game-root.portrait .touch-pad,
+  .game-root.touch-device .touch-pad {
     display: grid;
   }
   .touch-btn {
@@ -175,18 +176,29 @@
     border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
     font-size: 12px;
   }
-  .game-root.portrait .hints { display: none; }
-  .game-root.portrait .control-bar {
+  .game-root.portrait .hints,
+  .game-root.touch-device .hints { display: none; }
+  .game-root.portrait .control-bar,
+  .game-root.touch-device .control-bar {
     justify-content: center;
     padding: 8px 10px;
   }
-  .game-root.portrait .btn-row {
+  .game-root.portrait .btn-row,
+  .game-root.touch-device .btn-row {
     width: 100%;
     display: grid;
     grid-template-columns: 1fr 1.2fr 0.9fr;
     gap: 6px;
   }
-  .game-root.portrait #btn-dash { display: none; }
+  .game-root.portrait #btn-dash,
+  .game-root.touch-device #btn-dash { display: none; }
+  @media (pointer: coarse), (hover: none) {
+    .touch-pad { display: grid; }
+    .hints { display: none; }
+    .control-bar { justify-content: center; padding: 8px 10px; }
+    .btn-row { width: 100%; display: grid; grid-template-columns: 1fr 1.2fr 0.9fr; gap: 6px; }
+    #btn-dash { display: none; }
+  }
   .hints {
     display: flex;
     align-items: center;
@@ -459,12 +471,27 @@
 
   // Dynamic responsive viewport: Landscape 16:9 (880x495) on desktop, Portrait 3:4 (540x720) on mobile!
   let isPortrait = false;
+  let isTouchUI = false;
+  let seenTouchInput = false;
   let W = 880;
   let H = 495;
+
+  function detectTouchCapable() {
+    if (seenTouchInput) return true;
+    const coarse = window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches);
+    const mobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    const touchPoints = (navigator.maxTouchPoints || 0) > 0 && window.innerWidth <= 1024;
+    return Boolean(coarse || mobileUA || touchPoints);
+  }
 
   function detectLayout(forceInit = false) {
     const vw = rootEl.clientWidth || window.innerWidth || 728;
     const nextPortrait = vw < 520;
+    const nextTouch = nextPortrait || detectTouchCapable();
+    if (nextTouch !== isTouchUI || forceInit) {
+      isTouchUI = nextTouch;
+      rootEl.classList.toggle('touch-device', isTouchUI);
+    }
     if (nextPortrait !== isPortrait || forceInit) {
       const prevH = H;
       isPortrait = nextPortrait;
@@ -521,7 +548,7 @@
       dashCd: 0.68, dashDur: 0.26, glide: true,
       trailColor: '#fbbf24', accent: '#2dd4bf',
       runFps: 10, bobAmp: 6.5, hover: true,
-      hint: 'Hold button to glide',
+      hint: 'Hold to glide',
     }
   ];
 
@@ -1765,19 +1792,21 @@
       ctx.fillStyle = '#cbd5e1';
       ctx.font = `500 ${isPortrait ? 13.5 : 13}px -apple-system, sans-serif`;
       ctx.fillText(
-        isPortrait ? 'Pick your runner & biome below — tap to jump!' : 'Pick your runner & biome below — or jump straight into the Boss Fight',
+        isTouchUI
+          ? 'Pick a runner & biome below — tap to jump, swipe to dash'
+          : 'Pick your runner & biome below — or jump straight into the Boss Fight',
         W / 2, cy + 92
       );
 
       const pulse = 0.86 + 0.14 * Math.sin(time * 5);
       ctx.globalAlpha = pulse;
-      const pillW = isPortrait ? 250 : 236;
+      const pillW = isTouchUI ? 220 : 236;
       drawRoundedRect(W / 2 - pillW / 2, cy + chBox - 38, pillW, 30, 15);
       ctx.fillStyle = '#38bdf8';
       ctx.fill();
       ctx.fillStyle = '#0f172a';
       ctx.font = '800 13px -apple-system, sans-serif';
-      ctx.fillText(isPortrait ? 'TAP TO PLAY' : 'CLICK OR PRESS SPACE TO PLAY', W / 2, cy + chBox - 18);
+      ctx.fillText(isTouchUI ? 'TAP TO PLAY' : 'CLICK OR PRESS SPACE TO PLAY', W / 2, cy + chBox - 18);
       ctx.globalAlpha = 1;
       ctx.textAlign = 'left';
     }
@@ -1809,7 +1838,7 @@
       ctx.fill();
       ctx.fillStyle = '#0f172a';
       ctx.font = '800 13px -apple-system, sans-serif';
-      ctx.fillText(isPortrait ? 'TAP TO PLAY AGAIN' : 'PLAY AGAIN  (SPACE)', W / 2, H / 2 + 67);
+      ctx.fillText(isTouchUI ? 'TAP TO PLAY AGAIN' : 'PLAY AGAIN  (SPACE)', W / 2, H / 2 + 67);
       ctx.textAlign = 'left';
     }
 
@@ -1900,10 +1929,20 @@
   let touchStartX = null;
   canvas.addEventListener('pointerdown', e => {
     e.preventDefault();
+    if (e.pointerType === 'touch') {
+      seenTouchInput = true;
+      detectLayout(false);
+    }
     touchStartX = e.clientX;
     jumpHeld = true;
     triggerJump();
   });
+  window.addEventListener('touchstart', () => {
+    if (!seenTouchInput) {
+      seenTouchInput = true;
+      detectLayout(false);
+    }
+  }, { passive: true });
   canvas.addEventListener('pointermove', e => {
     if (touchStartX !== null && e.clientX - touchStartX > 46) {
       touchStartX = null;
