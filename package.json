@@ -1,0 +1,9 @@
+{
+  "name": "experiments",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "new": "node scripts/new.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

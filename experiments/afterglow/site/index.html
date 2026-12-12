@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Afterglow · Experiments by Rubén Aguilar</title>
+  <link rel="icon" href="../mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="landscape.js"></script>
+</head>
+<body>
+  <main>
+    <canvas tabindex="0" aria-label="Sunset over mountains. Drag or use the arrow keys to move the sun."></canvas>
+    <nav><a href="../" aria-label="Back to experiments"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Experiments</a></nav>
+    <div class="controls">
+      <button id="generate"><svg viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-3-3 3 3-3 3"/></svg>New terrain</button>
+      <label>Peaks <input type="range" min="0" max="100" value="55" id="height"></label>
+      <button id="palette" aria-label="Change colors" title="Change colors"><span></span></button>
+      <button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save PNG</button>
+    </div>
+  </main>
+</body>
+</html>

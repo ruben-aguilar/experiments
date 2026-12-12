@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" fill="none" stroke="#bea7ff" stroke-width="1.8">
+  <ellipse id="orbit" rx="8" ry="18"/>
+  <use href="#orbit" transform="rotate(30)"/>
+  <use href="#orbit" transform="rotate(60)"/>
+  <use href="#orbit" transform="rotate(90)"/>
+  <use href="#orbit" transform="rotate(120)"/>
+  <use href="#orbit" transform="rotate(150)"/>
+</svg>
