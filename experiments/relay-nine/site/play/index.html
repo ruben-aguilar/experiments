@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081321">
+  <title>Relay Nine Tide Trials</title>
+  <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+  <style>
+    :root { --orbit: url("./index.orbit.webp"); --dawn: url("./index.dawn.webp") }
+    * { box-sizing: border-box }
+    body { margin: 0; overflow: hidden; background: #081321; color: #ecf7ff; font-family: system-ui,sans-serif }
+    #canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; outline: none; touch-action: none }
+    #launch { position: fixed; inset: 0; background-color: #030912; color: #eff8f7;
+              background-image: linear-gradient(95deg,#01060bd6,#02081233 63%,transparent),var(--orbit,radial-gradient(ellipse at 70% 108%,#274756,#030912 68%));
+              background-size: cover; background-position: 62% center; overflow: hidden;
+              opacity: 1; transition: opacity .33s ease-out }
+    #launch.done { opacity: 0; pointer-events: none }
+    .station { position: absolute; left: 8.1%; top: max(61px,21.1%); width: min(37.6vw,72.87vh) }
+    .signal { position: absolute; left: 0; top: clamp(-90px,-8.1vh,-44px); display: flex; align-items: center; gap: 13px }
+    .signal svg { width: clamp(24px,4.4vh,53px); height: auto }
+    .signal span { height: 1px; width: min(7.5vw,150px); background: #abc2d25e }
+    .signal i { width: 4px; height: 4px; border-radius: 50%; background: #71f6eb; opacity: .38;
+                animation: knock 3.5s ease-in-out infinite }
+    .signal i+i { margin-left: -7px; animation-delay: .26s }
+    .signal i:last-child { margin-left: 2px; animation-delay: .96s }
+    @keyframes knock { 0%, 17%, 100% { opacity: .4 } 7% { opacity: 1; box-shadow: 0 0 7px #81ffff } }
+    h1 { margin: 0; font-size: 5.8vw; line-height: 1; letter-spacing: .012em; white-space: nowrap; font-weight: 760 }
+    h1 svg { display: block; width: 100%; fill: currentColor }
+    .subtitle { letter-spacing: .209em; color: #b4e9e3; text-transform: uppercase;
+                font-size: clamp(10px,min(1.23vw,2.2vh),24px); font-weight: 600; margin: min(3vh,3vw) 0 0 }
+    .meter { position: absolute; left: 8.1%; top: max(50%,168px); width: min(32vw,45vh); min-width: 218px;
+             display: grid; gap: 13px; background: transparent }
+    .details { font-size: clamp(13px,min(1.3vw,2.1vh),21px); color: #e0eef3; display: flex; align-items: center;
+               justify-content: space-between; line-height: 1.45; gap: 12px }
+    #fraction { color: #85ded3; font-variant-numeric: tabular-nums }
+    progress { color: #65e6db; width: 100%; height: 3px; border: 0; background: #334553; appearance: none }
+    progress::-webkit-progress-bar { background: #334553 }
+    progress::-webkit-progress-value { background: #65e6db; transition: width .14s ease-out }
+    progress::-moz-progress-bar { background: #65e6db }
+    @media (max-aspect-ratio: 211/200) {
+      #launch { background-position: center, 76% top; background-size: cover,auto 63%; background-repeat: no-repeat;
+        background-image: linear-gradient(180deg,transparent 12%,#01091655 29%,#010813ea 48%,#010813 62%),var(--dawn,none) }
+      .station { width: min(84%,58vh); inset: 42% 0 auto; margin: auto; text-align: center }
+      .signal { display: none }
+      h1 { font-size: 11.9vw }
+      .subtitle { font-size: clamp(11px,2.45vw,19px); margin-top: 17px }
+      .meter { width: min(78%,45vh); inset: 68% 0 auto; margin: auto }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #launch, progress::-webkit-progress-value { transition: none }
+      .signal i { animation: none }
+    }
+
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" aria-label="Relay Nine. Enter to play. Use arrows to choose. Escape goes back. Press H for controls in battle."></canvas>
+  <div id="launch" role="status">
+    <div class="station">
+      <div class="signal" aria-hidden="true">
+        <svg viewBox="-25 -22 50 44">
+          <path fill="#52e5da" d="M-23 15 -7 -18H2L-11 9Z"/>
+          <path fill="#eef6fa" d="M-12 17 7 -18 23 15 11 9 6 -3 -3 13Z"/>
+          <path fill="#7bdfea" d="M-20 20 1 9 22 19 1 15Z"/>
+        </svg>
+        <span></span><i></i><i></i><i></i>
+      </div>
+      <h1 aria-label="Relay Nine"><svg aria-hidden="true" viewBox="0 0 953 124"><g transform="matrix(1 0 -.103 1.24 10.3 0)"><polygon points="0,0 78,0 96,18 96,48 80,64 64,64 99,100 68,100 34,62 34,45 69,45 73,41 73,25 68,20 0,20"/><polygon points="0,28 24,28 24,100 0,100"/><polygon points="117,0 213,0 204,21 117,21"/><polygon points="117,40 197,40 197,59 141,59 141,79 210,79 210,100 117,100"/><polygon points="228,0 252,0 252,78 316,78 305,100 228,100"/><polygon points="316,100 361,0 384,0 340,100"/><polygon points="386,14 427,100 401,100 393,80 362,80 371,61 385,61 375,38"/><polygon points="418,0 446,0 473,39 501,0 528,0 485,61 485,100 461,100 461,61"/><polygon points="573,0 595,0 651,63 651,0 675,0 675,100 652,100 573,10"/><polygon points="573,23 597,50 597,100 573,100"/><polygon points="695,0 719,0 719,100 695,100"/><polygon points="740,0 762,0 818,63 818,0 842,0 842,100 819,100 740,10"/><polygon points="740,23 764,50 764,100 740,100"/><polygon points="862,0 958,0 949,21 862,21"/><polygon points="862,40 942,40 942,59 886,59 886,79 955,79 955,100 862,100"/></g></svg></h1>
+      <p class="subtitle">The Sea Is Due · Tide Trials</p>
+    </div>
+
+    <div class="meter">
+      <div class="details"><span id="notice">Loading the campaign</span><span id="fraction"></span></div>
+      <progress id="bar" aria-label="Game download"></progress>
+    </div>
+
+    <noscript>Enable JavaScript to run this game.</noscript>
+  </div>
+  <script src="index.js"></script>
+  <script>
+    // Only the campaign and preferences for this origin. Keep playing if
+    // the browser blocks storage in a private or restricted profile.
+    globalThis.RelayNineFields = {base: new URL('./', location.href).href};
+    globalThis.RelayNineSave = {
+      read(key) {
+        try { return window.localStorage.getItem(key) || ""; } catch { return null; }
+      },
+      write(key, value) {
+        try { window.localStorage.setItem(key, value); return true; } catch { return false; }
+      }
+    };
+    const config = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46307344,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+    const bar = document.getElementById('bar');
+    const label = document.getElementById('notice');
+    const fraction = document.getElementById('fraction');
+    // Large game packs can exceed the browser's HTTP cache entry limit.
+    // Validate the local copy on each launch. There is no service worker,
+    // background update or connection to any third-party host.
+    async function preloadCampaign(engine, path, update) {
+      const expected = config.fileSizes[path];
+      let cache, previous;
+      try {
+        cache = await caches.open("relay-nine-tide-trials-assets");
+        previous = await cache.match(path);
+      } catch { /* A restricted profile can still play from the network. */ }
+      const tag = previous && +previous.headers.get('content-length') === expected
+        ? previous.headers.get('etag') : null;
+      let lastError;
+      for (let attempt=0; attempt<2; attempt++) {
+        try {
+          const headers = tag && !attempt ? {'If-None-Match':tag} : {};
+          const response = await fetch(path, {cache:'no-store', headers});
+          const reuse = response.status === 304 && previous && tag && !attempt;
+          if (!reuse && !response.ok) throw new Error("Could not load the campaign. Reload the game to try again.");
+          const current = reuse ? previous : response;
+          const canStore = !reuse && cache && current.headers.has('etag')
+            && !/no-store/i.test(current.headers.get('cache-control') || '');
+          // Stream both copies. Cache failure does not interrupt play.
+          if (canStore) cache.put(path,current.clone()).catch(()=>{});
+          const reader = current.body.getReader();
+          const bytes = new Uint8Array(expected);
+          let used = 0;
+          for (;;) {
+            const {value,done} = await reader.read();
+            if (done) break;
+            if (used+value.length>expected) {
+              await reader.cancel();
+              throw new Error("The game changed during loading. Reload this page.");
+            }
+            bytes.set(value,used);
+            used += value.length;
+            update(used);
+          }
+          if (used!==expected || String.fromCharCode(...bytes.subarray(0,4))!=='GDPC') {
+            throw new Error("Incomplete game data. Check the connection and reload.");
+          }
+          return engine.preloadFile(bytes,path);
+        } catch (error) {
+          lastError = error;
+          if (cache) await cache.delete(path).catch(()=>{});
+          update(0);
+        }
+      }
+      throw lastError;
+    }
+
+    async function loadRelay() {
+      if (location.protocol === 'file:') throw new Error('Run node serve.mjs in the extracted folder. Then open http://127.0.0.1:8150/ on this computer.');
+      const missing = Engine.getMissingFeatures({threads: false});
+      if (missing.length) throw new Error('Enable WebGL 2 and WebAssembly. ' + missing.join(' '));
+      // Keep the expensive rock and nebula passes off the CPU on systems
+      // without a hardware WebGL driver. No renderer details leave this tab.
+      const probe = document.createElement("canvas").getContext("webgl2");
+      const ext = probe && probe.getExtension("WEBGL_debug_renderer_info");
+      const software = ext && /SwiftShader|llvmpipe|softpipe|Software Rasterizer/i.test(probe.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+      if (probe) probe.getExtension("WEBGL_lose_context")?.loseContext();
+      if (software) config.args.push("--","--cache-scenery");
+      // Use the native panel resolution on small displays. Bound the number
+      // of pixels shaded on high-density monitors and CPU-only drivers.
+      const canvas = document.getElementById('canvas');
+      const budget = software ? 1024*640 : 2560*1600;
+      function fit() {
+        const w = Math.max(1,canvas.clientWidth), h = Math.max(1,canvas.clientHeight);
+        const scale = Math.min(window.devicePixelRatio || 1, Math.sqrt(budget/(w*h)));
+        const width = Math.round(w*scale), height = Math.round(h*scale);
+        if (width!==canvas.width) canvas.width=width;
+        if (height!==canvas.height) canvas.height=height;
+      }
+      fit();
+      new ResizeObserver(fit).observe(canvas);
+      const pack = config.mainPack || config.executable+'.pck';
+      const wasm = config.fileSizes[config.executable+'.wasm'];
+      const total = config.fileSizes[pack]+wasm;
+      bar.max = total;
+      let loaded = 0, runtime = 0, last = -1;
+      function progress() {
+        const pct = Math.floor(100 * Math.min(1, (loaded+runtime)/total));
+        if (last===pct) return;
+        last = pct;
+        bar.value = loaded+runtime;
+        fraction.textContent = pct+"%";
+        label.textContent = pct===100 ? "Starting the game" : "Loading the campaign";
+      }
+      config.args = ['--main-pack',pack,...config.args];
+      config.canvas = canvas;
+      config.onProgress = (part,size)=>{
+        if (size>0) runtime = Math.max(runtime,wasm*Math.min(1,part/size));
+        progress();
+      };
+      const engine = new Engine(config);
+      await Promise.all([
+        engine.init(config.executable).then(()=>{runtime=wasm; progress()}),
+        preloadCampaign(engine,pack,count=>{loaded=count; progress()})
+      ]);
+      await engine.start();
+
+      const launch = document.getElementById('launch');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        launch.classList.add('done');
+        setTimeout(() => launch.remove(), 340);
+      }));
+      document.getElementById('canvas').focus();
+    }
+    loadRelay().catch(error=>{
+      bar.remove();
+      fraction.remove();
+      label.textContent=error.message||String(error);
+      console.error(error);
+    });
+  </script>
+</body>
+</html>
+
