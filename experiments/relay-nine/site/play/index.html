@@ -9,13 +9,22 @@
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
   <style>
-    :root { --orbit: url("./index.orbit.webp"); --dawn: url("./index.dawn.webp") }
+    :root { --landing: url("./index.landing.webp") }
     * { box-sizing: border-box }
     body { margin: 0; overflow: hidden; background: #081321; color: #ecf7ff; font-family: system-ui,sans-serif }
-    #canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; outline: none; touch-action: none }
-    #launch { position: fixed; inset: 0; background-color: #030912; color: #eff8f7;
-              background-image: linear-gradient(95deg,#01060bd6,#02081233 63%,transparent),var(--orbit,radial-gradient(ellipse at 70% 108%,#274756,#030912 68%));
-              background-size: cover; background-position: 62% center; overflow: hidden;
+    /* Keep touch targets clear of a display cutout and the system home bar.
+       The canvas and the loader use the same safe rectangle in both axes. */
+    :root { --top: env(safe-area-inset-top,0px); --right: env(safe-area-inset-right,0px);
+            --bottom: env(safe-area-inset-bottom,0px); --left: env(safe-area-inset-left,0px) }
+    #canvas { display: block; position: fixed; left: var(--left); top: var(--top);
+              width: calc(100vw - var(--left) - var(--right));
+              height: calc(100vh - var(--top) - var(--bottom));
+              height: calc(100dvh - var(--top) - var(--bottom)); outline: none; touch-action: none }
+    #story-caption { position: absolute; left: 0; top: 0; width: 1px; height: 1px;
+                     overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none }
+    #launch { position: fixed; inset: var(--top) var(--right) var(--bottom) var(--left); background-color: #06131b; color: #f6f2e8;
+              background-image: linear-gradient(95deg,#02111af2,#02121ba8 34%,#02121b0a 63%,transparent),var(--landing,radial-gradient(ellipse at 70% 108%,#274756,#030912 68%));
+              background-size: cover; background-position: 63% center; overflow: hidden;
               opacity: 1; transition: opacity .33s ease-out }
     #launch.done { opacity: 0; pointer-events: none }
     .station { position: absolute; left: 8.1%; top: max(61px,21.1%); width: min(37.6vw,72.87vh) }
@@ -29,7 +38,7 @@
     @keyframes knock { 0%, 17%, 100% { opacity: .4 } 7% { opacity: 1; box-shadow: 0 0 7px #81ffff } }
     h1 { margin: 0; font-size: 5.8vw; line-height: 1; letter-spacing: .012em; white-space: nowrap; font-weight: 760 }
     h1 svg { display: block; width: 100%; fill: currentColor }
-    .subtitle { letter-spacing: .209em; color: #b4e9e3; text-transform: uppercase;
+    .subtitle { letter-spacing: .209em; color: #97e9dc; text-transform: uppercase;
                 font-size: clamp(10px,min(1.23vw,2.2vh),24px); font-weight: 600; margin: min(3vh,3vw) 0 0 }
     .meter { position: absolute; left: 8.1%; top: max(50%,168px); width: min(32vw,45vh); min-width: 218px;
              display: grid; gap: 13px; background: transparent }
@@ -41,8 +50,8 @@
     progress::-webkit-progress-value { background: #65e6db; transition: width .14s ease-out }
     progress::-moz-progress-bar { background: #65e6db }
     @media (max-aspect-ratio: 211/200) {
-      #launch { background-position: center, 76% top; background-size: cover,auto 63%; background-repeat: no-repeat;
-        background-image: linear-gradient(180deg,transparent 12%,#01091655 29%,#010813ea 48%,#010813 62%),var(--dawn,none) }
+      #launch { background-position: center, 74% top; background-size: cover,auto max(63%,57vw); background-repeat: no-repeat;
+        background-image: linear-gradient(180deg,transparent 12%,#06131b55 29%,#06131bef 48%,#06131b 62%),var(--landing,none) }
       .station { width: min(84%,58vh); inset: 42% 0 auto; margin: auto; text-align: center }
       .signal { display: none }
       h1 { font-size: 11.9vw }
@@ -58,6 +67,7 @@
 </head>
 <body>
   <canvas id="canvas" tabindex="0" aria-label="Relay Nine. Enter to play. Use arrows to choose. Escape goes back. Press H for controls in battle."></canvas>
+  <div id="story-caption" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="launch" role="status">
     <div class="station">
       <div class="signal" aria-hidden="true">
@@ -69,7 +79,7 @@
         <span></span><i></i><i></i><i></i>
       </div>
       <h1 aria-label="Relay Nine"><svg aria-hidden="true" viewBox="0 0 953 124"><g transform="matrix(1 0 -.103 1.24 10.3 0)"><polygon points="0,0 78,0 96,18 96,48 80,64 64,64 99,100 68,100 34,62 34,45 69,45 73,41 73,25 68,20 0,20"/><polygon points="0,28 24,28 24,100 0,100"/><polygon points="117,0 213,0 204,21 117,21"/><polygon points="117,40 197,40 197,59 141,59 141,79 210,79 210,100 117,100"/><polygon points="228,0 252,0 252,78 316,78 305,100 228,100"/><polygon points="316,100 361,0 384,0 340,100"/><polygon points="386,14 427,100 401,100 393,80 362,80 371,61 385,61 375,38"/><polygon points="418,0 446,0 473,39 501,0 528,0 485,61 485,100 461,100 461,61"/><polygon points="573,0 595,0 651,63 651,0 675,0 675,100 652,100 573,10"/><polygon points="573,23 597,50 597,100 573,100"/><polygon points="695,0 719,0 719,100 695,100"/><polygon points="740,0 762,0 818,63 818,0 842,0 842,100 819,100 740,10"/><polygon points="740,23 764,50 764,100 740,100"/><polygon points="862,0 958,0 949,21 862,21"/><polygon points="862,40 942,40 942,59 886,59 886,79 955,79 955,100 862,100"/></g></svg></h1>
-      <p class="subtitle">The Sea Is Due · Tide Trials</p>
+      <p class="subtitle">The Sea Is Due &nbsp; / &nbsp; Talva</p>
     </div>
 
     <div class="meter">
@@ -79,12 +89,13 @@
 
     <noscript>Enable JavaScript to run this game.</noscript>
   </div>
-  <script src="pages-terrain.js"></script>
+  <script src="pages-terrain.js?v=0.8.0"></script>
   <script src="index.js"></script>
   <script>
     // Only the campaign and preferences for this origin. Keep playing if
     // the browser blocks storage in a private or restricted profile.
-    globalThis.RelayNineFields = {base: new URL('./', location.href).href};
+    globalThis.RelayNineCaptions = document.getElementById('story-caption');
+    globalThis.RelayNineFields = {base: new URL('./', location.href).href, canvas:document.getElementById('canvas')};
     globalThis.RelayNineSave = {
       read(key) {
         try { return window.localStorage.getItem(key) || ""; } catch { return null; }
@@ -93,7 +104,7 @@
         try { window.localStorage.setItem(key, value); return true; } catch { return false; }
       }
     };
-    const config = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46307344,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+    const config = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":53830508,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
     const bar = document.getElementById('bar');
     const label = document.getElementById('notice');
     const fraction = document.getElementById('fraction');
@@ -113,7 +124,8 @@
       for (let attempt=0; attempt<2; attempt++) {
         try {
           const headers = tag && !attempt ? {'If-None-Match':tag} : {};
-          const response = await fetch(path, {cache:'no-store', headers});
+          // Keep the previous Pages cache entry separate from this release.
+          const response = await fetch(path + '?v=0.8.0', {cache:'no-store', headers});
           const reuse = response.status === 304 && previous && tag && !attempt;
           if (!reuse && !response.ok) throw new Error("Could not load the campaign. Reload the game to try again.");
           const current = reuse ? previous : response;

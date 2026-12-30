@@ -1,10 +1,11 @@
-// The browser decodes HTTP compression before Godot reads a map response.
+// The browser decodes HTTP compression before Godot reads a response.
 // GitHub Pages leaves the transport headers visible. Hide those headers for
-// map files so Godot reads the decoded bytes without trying to unzip them.
+// maps and story images so Godot does not try to decompress them twice.
 (() => {
   const browserFetch = window.fetch.bind(window);
   const directory = new URL("./", window.location.href);
   const mapName = /^index\.tide-\d{2}\.(wide|tall)\.[a-f0-9]{12}\.bin$/;
+  const storyName = /^index\.story\.\d{2}[ab]?\.[a-f0-9]{12}\.webp$/;
 
   window.fetch = async (input, options) => {
     const response = await browserFetch(input, options);
@@ -13,8 +14,9 @@
     }
 
     const url = new URL(response.url);
+    const name = url.pathname.slice(directory.pathname.length);
     if (url.origin !== directory.origin || !url.pathname.startsWith(directory.pathname) ||
-        !mapName.test(url.pathname.slice(directory.pathname.length))) {
+        !(mapName.test(name) || storyName.test(name))) {
       return response;
     }
 
