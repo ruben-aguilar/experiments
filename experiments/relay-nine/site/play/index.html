@@ -27,6 +27,14 @@
               background-size: cover; background-position: 63% center; overflow: hidden;
               opacity: 1; transition: opacity .33s ease-out }
     #launch.done { opacity: 0; pointer-events: none }
+    #recovery { background: #0a1b24; color: #eef4f5; border: 1px solid #3c5864;
+                width: min(90%, 26rem); padding: clamp(16px,5vmin,32px); line-height: 1.45 }
+    #recovery::backdrop { background: #04101aec }
+    #recovery h2 { margin: 0; font-size: 22px }
+    #recovery p { margin: 12px 0 20px; color: #c4dce2 }
+    #recovery button { font: inherit; font-weight: 650; cursor: pointer; background: #74e5d5;
+                       color: #04101a; min-height: 46px; width: 100%; padding: 8px; border: 0 }
+    #recovery button:focus-visible { outline: 2px solid white; outline-offset: 3px }
     .station { position: absolute; left: 8.1%; top: max(61px,21.1%); width: min(37.6vw,72.87vh) }
     .signal { position: absolute; left: 0; top: clamp(-90px,-8.1vh,-44px); display: flex; align-items: center; gap: 13px }
     .signal svg { width: clamp(24px,4.4vh,53px); height: auto }
@@ -66,8 +74,13 @@
   </style>
 </head>
 <body>
-  <canvas id="canvas" tabindex="0" aria-label="Relay Nine. Enter to play. Use arrows to choose. Escape goes back. Press H for controls in battle."></canvas>
+  <canvas id="canvas" tabindex="0" aria-label="Relay Nine. Press Tab to browse, Enter to select or Escape to go back. Press H during a mission for help."></canvas>
   <div id="story-caption" role="status" aria-live="polite" aria-atomic="true"></div>
+  <dialog id="recovery" aria-labelledby="lost-title" aria-describedby="lost-detail">
+    <h2 id="lost-title">The game lost its display</h2>
+    <p id="lost-detail">Reload to play again. You can continue from your last saved checkpoint. Unsaved progress will be lost.</p>
+    <button type="button">Reload game</button>
+  </dialog>
   <div id="launch" role="status">
     <div class="station">
       <div class="signal" aria-hidden="true">
@@ -83,19 +96,39 @@
     </div>
 
     <div class="meter">
-      <div class="details"><span id="notice">Loading the campaign</span><span id="fraction"></span></div>
+      <div class="details"><span id="notice">Loading Relay Nine</span><span id="fraction"></span></div>
       <progress id="bar" aria-label="Game download"></progress>
     </div>
 
     <noscript>Enable JavaScript to run this game.</noscript>
   </div>
-  <script src="pages-terrain.js?v=0.8.0"></script>
-  <script src="index.js"></script>
+  <script src="index.js?v=0.8.3"></script>
   <script>
     // Only the campaign and preferences for this origin. Keep playing if
     // the browser blocks storage in a private or restricted profile.
     globalThis.RelayNineCaptions = document.getElementById('story-caption');
     globalThis.RelayNineFields = {base: new URL('./', location.href).href, canvas:document.getElementById('canvas')};
+    // Mobile browsers can freeze a page without a native Godot focus event.
+    // Pause before suspension. Only the player can resume the wave.
+    const reportAway=away=>RelayNineFields.visibility?.(away);
+    document.addEventListener('visibilitychange',()=>reportAway(document.hidden));
+    window.addEventListener('blur',()=>reportAway(true));
+    window.addEventListener('focus',()=>reportAway(document.hidden));
+    window.addEventListener('pagehide',()=>reportAway(true));
+    window.addEventListener('pageshow',()=>reportAway(document.hidden));
+    // A browser can evict WebGL while another app has the screen. Godot
+    // 4.8 needs a fresh context. Keep the last save and let the player
+    // reload explicitly, even if the browser suppresses native alerts.
+    const recovery=document.getElementById('recovery');
+    recovery.addEventListener('cancel',event=>event.preventDefault());
+    recovery.querySelector('button').addEventListener('click',()=>location.reload());
+    RelayNineFields.canvas.addEventListener('webglcontextlost',event=>{
+      event.preventDefault();
+      if (!recovery.showModal) return; // Legacy web views retain the engine alert.
+      event.stopImmediatePropagation();
+      reportAway(true);
+      if (!recovery.open) recovery.showModal();
+    },true);
     globalThis.RelayNineSave = {
       read(key) {
         try { return window.localStorage.getItem(key) || ""; } catch { return null; }
@@ -104,66 +137,128 @@
         try { window.localStorage.setItem(key, value); return true; } catch { return false; }
       }
     };
-    const config = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":53830508,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+    const config = {"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17256828,"index.wasm":32012268},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
     const bar = document.getElementById('bar');
     const label = document.getElementById('notice');
     const fraction = document.getElementById('fraction');
-    // Large game packs can exceed the browser's HTTP cache entry limit.
-    // Validate the local copy on each launch. There is no service worker,
-    // background update or connection to any third-party host.
-    async function preloadCampaign(engine, path, update) {
-      const expected = config.fileSizes[path];
-      let cache, previous;
+    class LaunchError extends Error {}
+    const bundle = {"campaign": "efba03b1dfc368b77b68d52d61a654d434eed60d9cfc3288ffaa0651033eb961", "module": "7ebc6d29d1e872c770e48a74477dfe2563827d31c204cdc7c263a1288feb2e99", "size": 9536692, "rigs": "788e3c273c594477b3fbdf2aa8a75a65fa6dd1756e0283909176af9805c4cd5b", "rigSize": 14553271};
+    const viewSizes = {"index.tide-01.wide.ad3a2fbfe933.bin":2529085,"index.tide-01.tall.3db3a19886b1.bin":1582779,"index.tide-02.wide.37d111e111b0.bin":2422448,"index.tide-02.tall.8c70868fc6f4.bin":1577791,"index.tide-03.wide.2058bbb8a257.bin":2490952,"index.tide-03.tall.0148861b1c37.bin":1531991,"index.tide-04.wide.1253ff1c973d.bin":2591856,"index.tide-04.tall.388b53323d0c.bin":1610262,"index.tide-05.wide.1d3e87ff39cc.bin":2055091,"index.tide-05.tall.4f59f3189c8c.bin":1269517,"index.tide-06.wide.b2f18a726599.bin":2561534,"index.tide-06.tall.7df5a0c65c91.bin":1593723,"index.tide-07.wide.05be950a7134.bin":2573317,"index.tide-07.tall.7882bcb6c2fb.bin":1627567,"index.tide-08.wide.5ac1bba9dee2.bin":2063905,"index.tide-08.tall.1dbece803d27.bin":1258481,"index.tide-09.wide.bdd0ee349119.bin":2294971,"index.tide-09.tall.f9597fdb6bf8.bin":1458645,"index.tide-10.wide.3452d9934637.bin":1982265,"index.tide-10.tall.cc9acf07aa85.bin":1218905,"index.tide-11.wide.5ba612051f85.bin":2241119,"index.tide-11.tall.eb5b9503919b.bin":1417630,"index.tide-12.wide.337a52b279b9.bin":2625164,"index.tide-12.tall.790e8c82c61b.bin":1698722,"index.tide-13.wide.15f80115ccb8.bin":2378452,"index.tide-13.tall.a9fb57f8a19b.bin":1506438,"index.tide-14.wide.5eaa157f265e.bin":1979536,"index.tide-14.tall.bebd1e0803eb.bin":1206913,"index.tide-15.wide.3fe393a7a1d2.bin":2089045,"index.tide-15.tall.f7f4b3587471.bin":1307221,"index.tide-16.wide.5e797bf285ab.bin":2567806,"index.tide-16.tall.5b1f56fa879d.bin":1527008,"index.tide-17.wide.5610a5ea320b.bin":2281428,"index.tide-17.tall.dd253f1738ae.bin":1473176,"index.tide-18.wide.e375da5d893e.bin":2500285,"index.tide-18.tall.32b4f2f708d9.bin":1506706,"index.tide-19.wide.ec3fed327e6b.bin":2097379,"index.tide-19.tall.d3b2b40a081c.bin":1266678,"index.tide-20.wide.14ca81e624c3.bin":2410096,"index.tide-20.tall.73ee254d4744.bin":1486463,"index.tide-21.wide.e3d50bd6e648.bin":2463821,"index.tide-21.tall.2f73b84d6e92.bin":1674599,"index.tide-22.wide.d1c449740cb9.bin":2186227,"index.tide-22.tall.be443436b305.bin":1329441,"index.tide-23.wide.8aed3fd9900c.bin":2461109,"index.tide-23.tall.f62e94556591.bin":1557880,"index.tide-24.wide.ec29523327da.bin":2091980,"index.tide-24.tall.751fe37ad500.bin":1280679,"index.tide-25.wide.8c028ba89005.bin":2486054,"index.tide-25.tall.b31d3bda8302.bin":1564341,"index.tide-26.wide.bbe924ff0a1b.bin":2409785,"index.tide-26.tall.f7bc65310c7a.bin":1480108,"index.tide-27.wide.3aee1f76969e.bin":2128422,"index.tide-27.tall.aecaf263da4d.bin":1361045,"index.tide-28.wide.5d41ca1a32b7.bin":2100371,"index.tide-28.tall.84dc085f8fbf.bin":1343193,"index.tide-29.wide.ed6736ccd84c.bin":2575427,"index.tide-29.tall.d62ddecd87b2.bin":1528948,"index.tide-30.wide.d4d973a03460.bin":2291677,"index.tide-30.tall.61de2ca49861.bin":1470633,"index.tide-31.wide.0da3d7d0d7ee.bin":1956694,"index.tide-31.tall.0f041864d8d3.bin":1225476,"index.tide-32.wide.cd2a19911e01.bin":2534442,"index.tide-32.tall.f4d63fd38be4.bin":1517871,"index.tide-33.wide.7674afb8951b.bin":2674334,"index.tide-33.tall.24a885c230a1.bin":1619799,"index.tide-34.wide.712b89acb69f.bin":2643825,"index.tide-34.tall.cf12ebb7d248.bin":1649167,"index.tide-35.wide.e3e1455d5a10.bin":2129236,"index.tide-35.tall.898067b70b46.bin":1328291,"index.tide-36.wide.424b689fc221.bin":2584652,"index.tide-36.tall.80e8007f8e2b.bin":1573490,"index.tide-37.wide.789d248a6bf5.bin":2642296,"index.tide-37.tall.a46cc43305a7.bin":1689540,"index.tide-38.wide.a5a36d6baef8.bin":2201994,"index.tide-38.tall.064b751244e4.bin":1397416,"index.tide-39.wide.33c9f1535c33.bin":2240597,"index.tide-39.tall.d2f588e7d4e9.bin":1429815,"index.tide-40.wide.de764986b1da.bin":2623466,"index.tide-40.tall.1217b075e51c.bin":1650071,"index.story.00.6032444cf2ad.webp":1180466,"index.story.00a.5895d005881f.webp":1078782,"index.story.00b.6061125bcdd2.webp":1196102,"index.story.01.5d60e9b4b52f.webp":1103878,"index.story.02.d6e76103bdd7.webp":1089806,"index.story.03.d15a8bb76318.webp":1077292,"index.story.04.03efcc860ce4.webp":1115710,"index.story.05.0eaca1277faa.webp":1116296,"index.story.06.6affa786c25b.webp":1182158,"index.story.07.36906e0e0a9b.webp":1082758,"index.story.08.3d4de6a6cb6c.webp":1074970,"index.story.09.9884c4ed65fc.webp":1148662,"index.story.10.f471c81f627d.webp":1064670,"index.story.11.a5ab00d498c5.webp":1177164,"index.story.11b.32f967a28767.webp":1183008,"index.story.12.14b0f99306eb.webp":1133354,"index.story.13.14eeaa4d051f.webp":1018710,"index.story.14.92b7ef63887a.webp":1109854,"index.story.15.cb0c3e6751de.webp":1118684,"index.story.16.9ed3625d9050.webp":1125022,"index.story.17.c61772ac371a.webp":1149504,"index.story.18.0c4c176d1235.webp":1094510,"index.story.19.d5a5ec4934f0.webp":1155050,"index.story.20.5f351eedd7b1.webp":1169588,"index.story.20b.9f76d41f85bf.webp":1033646,"index.story.21.31d77bb1a067.webp":1053112,"index.story.22.24e0d619c3c3.webp":1085312,"index.story.23.53759ecf87c7.webp":1039290,"index.story.24.182258f89d50.webp":1148554,"index.story.25.66b45a93b67d.webp":1039868,"index.story.26.3a3593131b61.webp":1162266,"index.story.27.d53a90e8870c.webp":1070712,"index.story.28.e9e236ab3f81.webp":1051964,"index.story.29.580cd6d83fd0.webp":1111070,"index.story.30.efbfe8cd8fbd.webp":1083832,"index.story.30b.53711d737488.webp":1097608,"index.story.31.8e462ba00638.webp":1140166,"index.story.32.79c0231e747f.webp":1070936,"index.story.33.e7e35168dcfc.webp":1003312,"index.story.34.205fc89dcfc5.webp":1130706,"index.story.35.cfd3c8dae8f1.webp":1083372,"index.story.36.c347f6eb4c59.webp":969522,"index.story.37.fcce28153034.webp":1135692,"index.story.37b.9d973aeae22d.webp":1100848,"index.story.38.432e11ddb806.webp":1127508,"index.story.38b.0fb66fe1f941.webp":1026924,"index.story.39.6b39b7ad1e5e.webp":1078784,"index.story.39b.6502842b3c67.webp":1061388,"index.story.40.94eb06f2abd2.webp":1045588,"index.story.40b.f82104747dd9.webp":1065448,"index.story.41.d127d88827d0.webp":1062642};
+    // The HTML pins the pack and engine independently. Cache a single
+    // verified version of each at this URL, even on a static host with
+    // no ETags. A blocked or full cache must never interrupt a game.
+    let assets;
+    async function cacheForGame() {
+      if (!assets) {
+        try { assets = await caches.open('relay-nine-tide-trials-assets'); }
+        catch { return null; }
+      }
+      return assets;
+    }
+    async function matches(bytes, stamp) {
+      if (!stamp || !globalThis.crypto?.subtle) return true;
+      const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+      return Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')===stamp;
+    }
+    function store(cache,path,bytes,revision) {
+      if (!cache || !revision || !globalThis.crypto?.subtle) return;
       try {
-        cache = await caches.open("relay-nine-tide-trials-assets");
-        previous = await cache.match(path);
-      } catch { /* A restricted profile can still play from the network. */ }
-      const tag = previous && +previous.headers.get('content-length') === expected
-        ? previous.headers.get('etag') : null;
-      let lastError;
-      for (let attempt=0; attempt<2; attempt++) {
+        cache.put(path,new Response(bytes,{headers:{'X-Relay-Revision':revision}})).catch(()=>{});
+      } catch { /* Keep the verified in-memory copy. */ }
+    }
+    // Read a bounded number of bytes, including on hosts that do not send
+    // Content-Length. Never retain a partially read cache entry.
+    async function asset(path,expected,stamp,update,attempts=2,transfer=null) {
+      // Let the browser manage its ordinary HTTP cache for maps and
+      // full illustrations. A long campaign must not pin them all on disk.
+      const cache = transfer ? null : await cacheForGame();
+      let lastError, useCache=true;
+      for (let attempt=0; attempt<attempts; attempt++) {
+        const abort = new AbortController();
+        if (transfer) transfer.cancel=()=>abort.abort();
+        let timeout, reuse=false;
+        const arm = () => {
+          clearTimeout(timeout);
+          timeout=setTimeout(()=>abort.abort(),40000);
+        };
         try {
-          const headers = tag && !attempt ? {'If-None-Match':tag} : {};
-          // Keep the previous Pages cache entry separate from this release.
-          const response = await fetch(path + '?v=0.8.0', {cache:'no-store', headers});
-          const reuse = response.status === 304 && previous && tag && !attempt;
-          if (!reuse && !response.ok) throw new Error("Could not load the campaign. Reload the game to try again.");
-          const current = reuse ? previous : response;
-          const canStore = !reuse && cache && current.headers.has('etag')
-            && !/no-store/i.test(current.headers.get('cache-control') || '');
-          // Stream both copies. Cache failure does not interrupt play.
-          if (canStore) cache.put(path,current.clone()).catch(()=>{});
-          const reader = current.body.getReader();
+          const hit = useCache && stamp && globalThis.crypto?.subtle ? await cache?.match(path).catch(()=>null) : null;
+          useCache=false;
+          reuse = !!hit && hit.headers.get('X-Relay-Revision')===stamp;
+          arm();
+          const reply = reuse ? hit : await fetch(stamp ? path+'?v='+stamp.slice(0,12) : path,{cache:transfer?'default':'no-store',signal:abort.signal});
+          if (!reply.ok) throw new LaunchError("The campaign didn’t load. Check your connection and reload the page.");
+          const reader = reply.body.getReader();
           const bytes = new Uint8Array(expected);
           let used = 0;
           for (;;) {
             const {value,done} = await reader.read();
             if (done) break;
+            if ((used>>>18)!==((used+value.length)>>>18)) arm();
             if (used+value.length>expected) {
               await reader.cancel();
-              throw new Error("The game changed during loading. Reload this page.");
+              throw new LaunchError("The game updated while you were loading it. Reload this page.");
             }
             bytes.set(value,used);
             used += value.length;
             update(used);
           }
-          if (used!==expected || String.fromCharCode(...bytes.subarray(0,4))!=='GDPC') {
-            throw new Error("Incomplete game data. Check the connection and reload.");
+          if (used!==expected || !await matches(bytes,stamp) ||
+              (path.endsWith('.pck') && String.fromCharCode(...bytes.subarray(0,4))!=='GDPC')) {
+            throw new LaunchError("The download stopped early. Check your connection and reload the page.");
           }
-          return engine.preloadFile(bytes,path);
+          if (!reuse && !/no-store/i.test(reply.headers.get('cache-control')||'')) store(cache,path,bytes,stamp);
+          return bytes;
         } catch (error) {
-          lastError = error;
+          lastError=error;
           if (cache) await cache.delete(path).catch(()=>{});
+          // A damaged local copy should not cost a network attempt.
+          if (reuse) attempt--;
           update(0);
+        } finally {
+          clearTimeout(timeout);
         }
       }
       throw lastError;
     }
 
+    // Drain network chunks as they arrive. A Web HTTPRequest may otherwise
+    // return just one small HTTP packet per rendered frame. Godot checks
+    // the complete data against the SHA-256 in its own campaign manifest.
+    RelayNineFields.read = (path,length) => {
+      const expected = viewSizes[path];
+      const job={done:false,bytes:null,progress:0,cancel(){}};
+      if (!Number.isInteger(expected) || expected<=0 || expected>12582912 || (length && length!==expected)) {
+        job.done=true;
+        return job;
+      }
+      asset(path,expected,null,n=>{job.progress=n/expected},1,job)
+        .then(bytes=>{job.bytes=bytes}).catch(()=>{}).finally(()=>{job.done=true});
+      return job;
+    };
+
+    function modelLibrary(engine) {
+      return {
+        status:'idle',revision:bundle.rigs,progress:0,
+        async request() {
+          if (!['idle','failed'].includes(this.status)) return;
+          this.status='loading';
+          try {
+            const bytes = await asset('index.units.r9p',bundle.rigSize,this.revision,
+              used=>{this.progress=used/bundle.rigSize});
+            engine.copyToFS('/tmp/relay-nine-units.scn',bytes.buffer);
+            this.status='ready';
+          } catch {
+            this.status='failed';
+          }
+        }
+      };
+    }
+
     async function loadRelay() {
-      if (location.protocol === 'file:') throw new Error('Run node serve.mjs in the extracted folder. Then open http://127.0.0.1:8150/ on this computer.');
+      if (location.protocol === 'file:') throw new LaunchError('This game needs a web server. Run node serve.mjs in the extracted folder, then visit http://127.0.0.1:8150/.');
       const missing = Engine.getMissingFeatures({threads: false});
-      if (missing.length) throw new Error('Enable WebGL 2 and WebAssembly. ' + missing.join(' '));
+      if (missing.length) throw new LaunchError('This game needs WebGL 2 and WebAssembly. Enable hardware acceleration or try a newer browser.');
       // Keep the expensive rock and nebula passes off the CPU on systems
       // without a hardware WebGL driver. No renderer details leave this tab.
       const probe = document.createElement("canvas").getContext("webgl2");
@@ -174,28 +269,44 @@
       // Use the native panel resolution on small displays. Bound the number
       // of pixels shaded on high-density monitors and CPU-only drivers.
       const canvas = document.getElementById('canvas');
+      RelayNineFields.touch = (navigator.maxTouchPoints>0 || matchMedia('(pointer: coarse)').matches) && !software;
       const budget = software ? 1024*640 : 2560*1600;
       function fit() {
         const w = Math.max(1,canvas.clientWidth), h = Math.max(1,canvas.clientHeight);
+        RelayNineFields.width=w;
+        RelayNineFields.height=h;
         const scale = Math.min(window.devicePixelRatio || 1, Math.sqrt(budget/(w*h)));
         const width = Math.round(w*scale), height = Math.round(h*scale);
         if (width!==canvas.width) canvas.width=width;
         if (height!==canvas.height) canvas.height=height;
       }
       fit();
-      new ResizeObserver(fit).observe(canvas);
+      // iOS reports the new width, the safe rectangle and the new height
+      // separately. Avoid rebuilding the entire scene at each intermediate
+      // size. Keep the last frame visible until the new rectangle settles.
+      let resizeTimer;
+      new ResizeObserver(()=>{
+        clearTimeout(resizeTimer);
+        if (canvas.clientWidth===RelayNineFields.width && canvas.clientHeight===RelayNineFields.height) return;
+        if (RelayNineFields.touch && !document.getElementById('launch')) resizeTimer=setTimeout(fit,115);
+        else fit();
+      }).observe(canvas);
       const pack = config.mainPack || config.executable+'.pck';
-      const wasm = config.fileSizes[config.executable+'.wasm'];
+      const compact = bundle.module && globalThis.DecompressionStream && globalThis.crypto?.subtle;
+      const wasm = compact ? bundle.size : config.fileSizes[config.executable+'.wasm'];
       const total = config.fileSizes[pack]+wasm;
       bar.max = total;
       let loaded = 0, runtime = 0, last = -1;
       function progress() {
+        // The engine and the campaign load together. Once either fails,
+        // the other download must leave the recovery message in place.
+        if (!bar.isConnected) return;
         const pct = Math.floor(100 * Math.min(1, (loaded+runtime)/total));
         if (last===pct) return;
         last = pct;
         bar.value = loaded+runtime;
         fraction.textContent = pct+"%";
-        label.textContent = pct===100 ? "Starting the game" : "Loading the campaign";
+        label.textContent = pct===100 ? "Starting the game" : "Loading Relay Nine";
       }
       config.args = ['--main-pack',pack,...config.args];
       config.canvas = canvas;
@@ -203,11 +314,28 @@
         if (size>0) runtime = Math.max(runtime,wasm*Math.min(1,part/size));
         progress();
       };
+      RelayNineFields.runtime = async file => {
+        if (!file.endsWith('.wasm')) return fetch(file);
+        if (!compact) return fetch(file+'?v=0.8.3');
+        try {
+          const bytes = await asset(file+'.r9z',bundle.size,bundle.module,
+            used=>{runtime=used;progress()},1);
+          const body = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
+          return new Response(body,{headers:{'Content-Type':'application/wasm'}});
+        } catch {
+          return fetch(file+'?v=0.8.3');
+        }
+      };
       const engine = new Engine(config);
+      RelayNineFields.rigs=modelLibrary(engine);
       await Promise.all([
         engine.init(config.executable).then(()=>{runtime=wasm; progress()}),
-        preloadCampaign(engine,pack,count=>{loaded=count; progress()})
+        asset(pack,config.fileSizes[pack],bundle.campaign,count=>{loaded=count;progress()})
+          .then(bytes=>engine.preloadFile(bytes,pack))
       ]);
+      // Download the models in parallel with menu use. A story-only link
+      // needs no 3D assets until its reader opens a mission or the guide.
+      if (location.hash!=='#story') RelayNineFields.rigs.request();
       await engine.start();
 
       const launch = document.getElementById('launch');
@@ -220,7 +348,9 @@
     loadRelay().catch(error=>{
       bar.remove();
       fraction.remove();
-      label.textContent=error.message||String(error);
+      // Keep engine diagnostics in the console. Show a recovery step here.
+      label.textContent=error instanceof LaunchError
+        ? error.message : "Relay Nine couldn’t start. Check your connection and reload the page.";
       console.error(error);
     });
   </script>
